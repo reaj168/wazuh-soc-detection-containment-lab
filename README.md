@@ -18,16 +18,7 @@ An end-to-end Security Operations Center (SOC) detection engineering and automat
 ---
 
 ## Lab Architecture
-
-```mermaid
-flowchart LR
-    WIN["Windows 10 Victim (Agent 002)<br/>DESKTOP-U7RE7G9 - 192.168.91.20<br/>1. Simulated Attack (Encoded PS + systeminfo)<br/>2. Sysmon Event ID 1 Telemetry"]
-    WAZ["Ubuntu Wazuh Manager<br/>reaj-VirtualBox - 192.168.91.10<br/>3. Evaluates local_rules.xml (100101 / 100102)<br/>4. Triggers Active Response on Rule 100101"]
-
-    WIN -->|"TCP 1514 (Encrypted Telemetry)"| WAZ
-    WAZ -->|"Active Response (Rule 657)<br/>contain-threat.cmd kills PID 8952"| WIN
-    
-```
+![Lab Architecture](evidence/lab-architecture.png)
 ## Repository Structure
 
 ```text
