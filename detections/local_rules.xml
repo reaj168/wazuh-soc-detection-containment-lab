@@ -1,0 +1,46 @@
+<!--
+  Custom Wazuh SOC Detection Rules (Phase 2)
+  Environment: Ubuntu Wazuh Manager + Windows 10 Agent (Sysmon Event ID 1)
+  MITRE ATT&CK: T1059.001 (PowerShell), T1082 (System Information Discovery)
+  Note: Replace with your exact /var/ossec/etc/rules/local_rules.xml from Ubuntu if modified further.
+-->
+<group name="sysmon,windows,custom_soc,">
+
+  <!-- Rule 100100: Low-severity telemetry for standalone discovery (tuned to avoid FP kills) -->
+  <rule id="100100" level="4">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\systeminfo\.exe$</field>
+    <description>Custom SOC Telemetry: Standalone System Information Discovery (T1082) via systeminfo.exe</description>
+    <mitre>
+      <id>T1082</id>
+    </mitre>
+    <group>discovery,sysmon_eid1_detections,</group>
+  </rule>
+
+  <!-- Rule 100101: High-confidence encoded PowerShell detection & Active Response trigger -->
+  <!-- Chained to 92057 to resolve Wazuh built-in Sysmon rule shadowing -->
+  <rule id="100101" level="10">
+    <if_sid>61603,92057</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\powershell\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s(-e|-en|-enc|-enco|-encodedcommand)\s+[A-Za-z0-9+/=]{20,}</field>
+    <description>Custom SOC Detection: Suspicious Encoded PowerShell Execution (T1059.001)</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <group>execution,powershell,active_response_trigger,</group>
+  </rule>
+
+  <!-- Rule 100102: High-priority correlation when discovery spawns from encoded PowerShell -->
+  <rule id="100102" level="12">
+    <if_sid>100100</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\powershell\.exe$</field>
+    <field name="win.eventdata.parentCommandLine" type="pcre2">(?i)(-e|-en|-enc|-enco|-encodedcommand)\s+[A-Za-z0-9+/=]{20,}</field>
+    <description>Custom SOC Escalation: System Discovery (T1082) Spawned by Encoded PowerShell (T1059.001)</description>
+    <mitre>
+      <id>T1082</id>
+      <id>T1059.001</id>
+    </mitre>
+    <group>discovery,execution,attack_chain,</group>
+  </rule>
+
+</group>
