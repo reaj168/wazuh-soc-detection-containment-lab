@@ -55,7 +55,7 @@ wazuh-soc-detection-containment-lab/
 │   └── INC-20270101-001.md                # Tier 1/2 SOC Incident Investigation Ticket
 ├── evidence/
 │   └── SCREENSHOT-CHECKLIST.md            # Visual proof of detection, live kill & forensics
-                                        # Technical walkthrough & STAR interview stories
+                                        
 ```
 
 ---
