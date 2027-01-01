@@ -19,25 +19,15 @@ An end-to-end Security Operations Center (SOC) detection engineering and automat
 
 ## Lab Architecture
 
-```text
-+--------------------------------------------------+         Host-Only Lab Network         +--------------------------------------------------+
-|             Windows 10 Victim Endpoint           |          (192.168.91.0/24)            |               Ubuntu Wazuh Manager               |
-|         Hostname: DESKTOP-U7RE7G9 (Agent 002)    |                                       |              Hostname: reaj-VirtualBox           |
-|              Static IP: 192.168.91.20            |                                       |               Static IP: 192.168.91.10           |
-+--------------------------------------------------+                                       +--------------------------------------------------+
-| 1. Simulated Attack (Encoded PS + systeminfo)    |                                       |                                                  |
-| 2. Sysmon captures Event ID 1 (Process Create)   | -- TCP 1514 (Encrypted Telemetry) --> | 3. Analysisd evaluates custom local_rules.xml    |
-|    - ProcessGuid, ParentProcessGuid, LogonId     |                                       |    - Rule 100101 (Lvl 10): Encoded PS (T1059.001)|
-|    - CommandLine, SHA256, IMPHASH                |                                       |    - Rule 100102 (Lvl 12): Escalation (T1082)    |
-|                                                  |                                       |                                                  |
-| 5. Active Response executes contain-threat.cmd   | <-- Active Response Dispatch (657) -- | 4. Manager triggers Active Response on ID 100101 |
-|    - Terminates active malicious PID 8952        |                                       |    - Logged to Wazuh Dashboard & alerts.json     |
-|    - Writes audit entry to soc-containment.log   |                                       |                                                  |
-+--------------------------------------------------+                                       +--------------------------------------------------+
+```mermaid
+flowchart LR
+    WIN["Windows 10 Victim (Agent 002)<br/>DESKTOP-U7RE7G9 - 192.168.91.20<br/>1. Simulated Attack (Encoded PS + systeminfo)<br/>2. Sysmon Event ID 1 Telemetry"]
+    WAZ["Ubuntu Wazuh Manager<br/>reaj-VirtualBox - 192.168.91.10<br/>3. Evaluates local_rules.xml (100101 / 100102)<br/>4. Triggers Active Response on Rule 100101"]
+
+    WIN -->|"TCP 1514 (Encrypted Telemetry)"| WAZ
+    WAZ -->|"Active Response (Rule 657)<br/>contain-threat.cmd kills PID 8952"| WIN
+    
 ```
-
----
-
 ## Repository Structure
 
 ```text
